@@ -17,8 +17,8 @@ class AuthController extends Controller
     public function login(Request $request)
     {
         $request->validate([
-            'email' => 'required|mail',
-            'password' => 'required',
+            'email' => 'required|email',
+            'password' => 'required|string',
         ]);
 
         $credentials = $request->only('email', 'password');
@@ -44,9 +44,19 @@ class AuthController extends Controller
     public function register(Request $request)
     {
         $request->validate([
-            'name' => 'required|string|max:8',
-            'email' => 'required|string|max:25|unique:users',
-            'password' => 'required|int|max:8',
+            'name' => 'required|string|min:2|max:50',
+            'email' => 'required|email|max:255|unique:users',
+            'password' => [
+                'required',
+                'string',
+                'min:8',
+                'max:255',
+                'confirmed',
+                // Добавляем требования к сложности пароля
+                'regex:/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]/',
+            ],
+        ], [
+            'password.regex' => 'Пароль должен содержать хотя бы одну строчную букву, одну заглавную букву, одну цифру и один специальный символ',
         ]);
 
         $user = User::create([
