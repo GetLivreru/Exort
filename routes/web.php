@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\StripeController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -19,9 +20,17 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware('auth')->group(function () {
 
-    Route::get('/dahsboard', function () {
+    Route::get('/dashboard', function () {
         return view('dashboard');
     })->name('dashboard');
 
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+});
+
+Route::middleware('auth')->group(function () {
+    Route::get('/payment', [StripeController::class, 'showPaymentForm'])->name('payment.form');
+    Route::post('/payment/create', [StripeController::class, 'createPayment'])->name('payment.create');
+    Route::get('/payment/success', function () {
+        return view('payment.success');
+    })->name('payment.success');
 });
