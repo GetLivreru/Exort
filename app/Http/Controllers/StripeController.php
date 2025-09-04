@@ -2,12 +2,11 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 use App\Models\Payment;
-use Stripe\Stripe;
-use Stripe\PaymentIntent;
+use Illuminate\Http\Request;
 use Stripe\Customer;
+use Stripe\PaymentIntent;
+use Stripe\Stripe;
 use Stripe\Webhook;
 
 class StripeController extends Controller
@@ -28,19 +27,19 @@ class StripeController extends Controller
     {
         $request->validate([
             'amount' => 'required|integer|min:100', // минимум 1 рубль
-            'description' => 'nullable|string|max:255'
+            'description' => 'nullable|string|max:255',
         ]);
 
         try {
             $user = auth()->user();
-            
+
             // Создаем или получаем Stripe Customer
             $customer = Customer::create([
                 'email' => $user->email,
                 'name' => $user->name,
                 'metadata' => [
-                    'user_id' => $user->id
-                ]
+                    'user_id' => $user->id,
+                ],
             ]);
 
             // Создаем Payment Intent
@@ -51,8 +50,8 @@ class StripeController extends Controller
                 'description' => $request->description ?? 'Оплата на сайте',
                 'metadata' => [
                     'user_id' => $user->id,
-                    'order_id' => $request->order_id ?? null
-                ]
+                    'order_id' => $request->order_id ?? null,
+                ],
             ]);
 
             // Сохраняем в нашу БД
@@ -63,12 +62,12 @@ class StripeController extends Controller
                 'amount' => $request->amount,
                 'currency' => 'rub',
                 'description' => $request->description,
-                'metadata' => $request->metadata ?? []
+                'metadata' => $request->metadata ?? [],
             ]);
 
             return response()->json([
                 'client_secret' => $paymentIntent->client_secret,
-                'payment_id' => $payment->id
+                'payment_id' => $payment->id,
             ]);
 
         } catch (\Exception $e) {
@@ -80,33 +79,33 @@ class StripeController extends Controller
     public function confirmPayment(Request $request)
     {
         $request->validate([
-            'payment_intent_id' => 'required|string'
+            'payment_intent_id' => 'required|string',
         ]);
 
         try {
             $paymentIntent = PaymentIntent::retrieve($request->payment_intent_id);
-            
+
             $payment = Payment::where('stripe_payment_intent_id', $paymentIntent->id)->first();
-            
-            if (!$payment) {
+
+            if (! $payment) {
                 return response()->json(['error' => 'Payment not found'], 404);
             }
 
             if ($paymentIntent->status === 'succeeded') {
                 $payment->update([
                     'status' => 'succeeded',
-                    'paid_at' => now()
+                    'paid_at' => now(),
                 ]);
 
                 return response()->json([
                     'message' => 'Payment successful!',
-                    'payment' => $payment
+                    'payment' => $payment,
                 ]);
             }
 
             return response()->json([
                 'message' => 'Payment not completed',
-                'status' => $paymentIntent->status
+                'status' => $paymentIntent->status,
             ]);
 
         } catch (\Exception $e) {
@@ -132,7 +131,7 @@ class StripeController extends Controller
             case 'payment_intent.succeeded':
                 $this->handlePaymentSucceeded($event->data->object);
                 break;
-            
+
             case 'payment_intent.payment_failed':
                 $this->handlePaymentFailed($event->data->object);
                 break;
@@ -144,11 +143,11 @@ class StripeController extends Controller
     private function handlePaymentSucceeded($paymentIntent)
     {
         $payment = Payment::where('stripe_payment_intent_id', $paymentIntent->id)->first();
-        
+
         if ($payment) {
             $payment->update([
                 'status' => 'succeeded',
-                'paid_at' => now()
+                'paid_at' => now(),
             ]);
 
             // Здесь можно добавить логику:
@@ -161,7 +160,7 @@ class StripeController extends Controller
     private function handlePaymentFailed($paymentIntent)
     {
         $payment = Payment::where('stripe_payment_intent_id', $paymentIntent->id)->first();
-        
+
         if ($payment) {
             $payment->update(['status' => 'failed']);
         }

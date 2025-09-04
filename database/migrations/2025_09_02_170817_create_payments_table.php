@@ -9,23 +9,23 @@ return new class extends Migration
     /**
      * Run the migrations.
      */
-// database/migrations/xxxx_create_payments_table.php
-public function up(): void
-{
-    Schema::create('payments', function (Blueprint $table) {
-        $table->id();
-        $table->foreignId('user_id')->constrained()->onDelete('cascade');
-        $table->string('stripe_payment_intent_id')->unique();
-        $table->string('stripe_customer_id')->nullable();
-        $table->integer('amount'); // в копейках (например, 1000 = 10.00 руб)
-        $table->string('currency', 3)->default('rub');
-        $table->enum('status', ['pending', 'succeeded', 'failed', 'canceled'])->default('pending');
-        $table->string('description')->nullable();
-        $table->json('metadata')->nullable();
-        $table->timestamp('paid_at')->nullable();
-        $table->timestamps();
-    });
-}
+    // database/migrations/xxxx_create_payments_table.php
+    public function up(): void
+    {
+        Schema::create('payments', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('user_id')->constrained()->onDelete('cascade');
+            $table->string('stripe_payment_intent_id')->unique();
+            $table->string('stripe_customer_id')->nullable();
+            $table->integer('amount'); // в копейках (например, 1000 = 10.00 руб)
+            $table->string('currency', 3)->default('rub');
+            $table->enum('status', ['pending', 'succeeded', 'failed', 'canceled'])->default('pending');
+            $table->string('description')->nullable();
+            $table->json('metadata')->nullable();
+            $table->timestamp('paid_at')->nullable();
+            $table->timestamps();
+        });
+    }
 
     /**
      * Reverse the migrations.

@@ -15,12 +15,12 @@ class Payment extends Model
         'status',
         'description',
         'metadata',
-        'paid_at'
+        'paid_at',
     ];
 
     protected $casts = [
         'metadata' => 'array',
-        'paid_at' => 'datetime'
+        'paid_at' => 'datetime',
     ];
 
     public function user(): BelongsTo
