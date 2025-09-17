@@ -4,8 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;      // Добавить этот импорт
-use Illuminate\Support\Facades\Hash;      // Добавить этот импорт
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
@@ -30,8 +31,8 @@ class AuthController extends Controller
             return redirect()->intended(route('dashboard'));
         }
 
-        throw ValidatedException::withMessages([
-            'email' => ['пашелй нахуй'],
+        throw ValidationException::withMessages([
+            'email' => ['Неверный email или пароль'],
         ]);
 
     }
@@ -52,8 +53,7 @@ class AuthController extends Controller
                 'min:8',
                 'max:255',
             ],
-        ], [
-            'password.regex' => 'Пароль должен содержать хотя бы одну строчную букву, одну заглавную букву, одну цифру и один специальный символ',
+            'password_confirmation' => 'required|string|min:8|max:255|same:password',
         ]);
 
         $user = User::create([
@@ -64,7 +64,7 @@ class AuthController extends Controller
 
         Auth::login($user);
 
-        return redirect()->route('dashboard')->with('success', 'Хз походу все норм');
+        return redirect()->route('dashboard')->with('success', 'Вы успешно зарегистрировались');
     }
 
     public function logout(Request $request)
@@ -73,6 +73,6 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('login')->with('success', 'НАХУЙ ПОШЙЛЁ');
+        return redirect()->route('login')->with('success', 'Вы успешно вышли из системы');
     }
 }
