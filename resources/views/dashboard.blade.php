@@ -106,6 +106,39 @@
                         </ul>
                     </div>
                 </div>
+                <div class="row">
+                    <div class="col-md-12">
+                        <h5>📈 История платежей</h5>
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="card">
+                                    <div class="card-body">
+                                        <table class="table table-bordered">
+                                            <thead>
+                                                <tr>
+                                                    <th>ID</th>
+                                                    <th>Summa</th>
+                                                    <th>Status</th>
+                                                    <th>Date</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach ($payments as $payment)
+                                                <tr>
+                                                    <td>{{$payment->id}}</td>
+                                                    <td>{{$payment->amount}}</td>
+                                                    <td>{{$payment->status}}</td>
+                                                    <td>{{$payment->created_at}}</td>
+                                                </tr>
+                                                @endforeach
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
