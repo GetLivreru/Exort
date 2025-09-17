@@ -18,6 +18,7 @@
                         @csrf
                         <button type="submit" class="btn btn-link nav-link" style="border: none; background: none;">Выйти</button>
                     </form>
+                    <a class="nav-link" href="{{ route('payment.history') }}">История платежей</a>
                 @else
                     <a class="nav-link" href="{{ route('login') }}">Вход</a>
                     <a class="nav-link" href="{{ route('register') }}">Регистрация</a>

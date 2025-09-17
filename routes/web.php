@@ -33,4 +33,5 @@ Route::middleware('auth')->group(function () {
     Route::get('/payment/success', function () {
         return view('payment.success');
     })->name('payment.success');
+    Route::get('/payemnts', [StripeController::class, 'paymentHistory'])->name('payment.history');
 });

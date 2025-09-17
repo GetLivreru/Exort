@@ -165,4 +165,9 @@ class StripeController extends Controller
             $payment->update(['status' => 'failed']);
         }
     }
+    public function paymentHistory()
+    {
+        $payments = Payment::where('user_id', auth()->user()->id)->get();
+        return view('payment.history', compact('payments'));
+    }
 }
