@@ -30,7 +30,11 @@
                         <div id="card-errors" role="alert" class="text-danger mb-3"></div>
                         
                         <button type="submit" id="submit-button" class="btn btn-primary w-100">
-                            Оплатить
+                            <span id="button-text">Оплатить</span>
+                            <span id="loading-spinner" class="d-none">
+                                <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+                                Обработка...
+                            </span>
                         </button>
                     </form>
                 </div>
@@ -64,8 +68,13 @@ document.getElementById('payment-form').addEventListener('submit', async functio
     event.preventDefault();
     
     const submitButton = document.getElementById('submit-button');
+    const buttonText = document.getElementById('button-text');
+    const loadingSpinner = document.getElementById('loading-spinner');
+    
+    // Показываем loading состояние
     submitButton.disabled = true;
-    submitButton.textContent = 'Обработка...';
+    buttonText.classList.add('d-none');
+    loadingSpinner.classList.remove('d-none');
 
     const amount = document.getElementById('amount').value * 100; // в копейках
     const description = document.getElementById('description').value;
@@ -113,8 +122,10 @@ document.getElementById('payment-form').addEventListener('submit', async functio
         document.getElementById('card-errors').textContent = error.message;
     }
 
+    // Возвращаем кнопку в исходное состояние
     submitButton.disabled = false;
-    submitButton.textContent = 'Оплатить';
+    buttonText.classList.remove('d-none');
+    loadingSpinner.classList.add('d-none');
 });
 </script>
 @endsection
