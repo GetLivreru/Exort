@@ -1,0 +1,63 @@
+# Ignore development files
+.git
+.gitignore
+README.md
+.env
+.env.*
+!.env.example
+
+# Ignore logs
+storage/logs/*
+*.log
+
+# Ignore cache
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/testing/*
+storage/framework/views/*
+bootstrap/cache/*
+
+# Ignore uploaded files
+storage/app/public/*
+
+# Ignore vendor (will be installed in container)
+vendor/
+node_modules/
+
+# Ignore IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Ignore OS files
+.DS_Store
+Thumbs.db
+
+# Ignore test files
+tests/
+phpunit.xml
+.phpunit.result.cache
+
+# Ignore development tools
+.editorconfig
+.php_cs
+.php_cs.cache
+
+# Ignore docker files from being copied again
+dockerfile
+docker-compose*.yml
+.dockerignore
+
+# Ignore CI/CD files
+.github/
+
+# Ignore backup files
+*.backup
+*.bak
+*.old
+
+# Ignore temporary files
+tmp/
+temp/

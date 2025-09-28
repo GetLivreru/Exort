@@ -1,0 +1,121 @@
+version: '3.8'
+
+services:
+  # Jenkins Master
+  jenkins:
+    image: jenkins/jenkins:lts
+    container_name: jenkins_master
+    restart: unless-stopped
+    user: root
+    ports:
+      - "8090:8080"   # Jenkins Web UI
+      - "50000:50000" # Jenkins Agent port
+    volumes:
+      - jenkins_home:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./jenkins/init.groovy.d:/usr/share/jenkins/ref/init.groovy.d
+      - ./jenkins/plugins.txt:/usr/share/jenkins/ref/plugins.txt
+      - ./jenkins/casc.yaml:/var/jenkins_home/casc.yaml
+    environment:
+      - JAVA_OPTS=-Djenkins.install.runSetupWizard=false
+      - CASC_JENKINS_CONFIG=/var/jenkins_home/casc.yaml
+      - JENKINS_ADMIN_ID=admin
+      - JENKINS_ADMIN_PASSWORD=admin123
+    networks:
+      - jenkins_network
+
+  # Jenkins Agent (для выполнения build'ов)
+  jenkins-agent:
+    image: jenkins/inbound-agent:latest
+    container_name: jenkins_agent
+    restart: unless-stopped
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      - JENKINS_URL=http://jenkins:8080
+      - JENKINS_SECRET=${JENKINS_AGENT_SECRET:-secret}
+      - JENKINS_AGENT_NAME=docker-agent
+      - JENKINS_AGENT_WORKDIR=/home/jenkins/agent
+    networks:
+      - jenkins_network
+    depends_on:
+      - jenkins
+
+  # Nginx для Jenkins (SSL и проксирование)
+  jenkins-nginx:
+    image: nginx:alpine
+    container_name: jenkins_nginx
+    restart: unless-stopped
+    ports:
+      - "8443:443"
+    volumes:
+      - ./jenkins/nginx.conf:/etc/nginx/nginx.conf
+      - ./jenkins/ssl:/etc/nginx/ssl
+    networks:
+      - jenkins_network
+    depends_on:
+      - jenkins
+
+  # PostgreSQL для Jenkins (более надёжная БД чем H2)
+  jenkins-db:
+    image: postgres:15
+    container_name: jenkins_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: jenkins
+      POSTGRES_USER: jenkins
+      POSTGRES_PASSWORD: jenkins_password
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - jenkins_network
+
+  # SonarQube для анализа кода
+  sonarqube:
+    image: sonarqube:community
+    container_name: jenkins_sonarqube
+    restart: unless-stopped
+    ports:
+      - "9000:9000"
+    environment:
+      SONAR_JDBC_URL: jdbc:postgresql://jenkins-db:5432/sonarqube
+      SONAR_JDBC_USERNAME: sonarqube
+      SONAR_JDBC_PASSWORD: sonarqube_password
+    volumes:
+      - sonarqube_data:/opt/sonarqube/data
+      - sonarqube_logs:/opt/sonarqube/logs
+      - sonarqube_extensions:/opt/sonarqube/extensions
+    networks:
+      - jenkins_network
+    depends_on:
+      - jenkins-db
+
+  # Nexus Repository (для хранения артефактов)
+  nexus:
+    image: sonatype/nexus3
+    container_name: jenkins_nexus
+    restart: unless-stopped
+    ports:
+      - "8081:8081"
+    volumes:
+      - nexus_data:/nexus-data
+    networks:
+      - jenkins_network
+
+volumes:
+  jenkins_home:
+    driver: local
+  postgres_data:
+    driver: local
+  sonarqube_data:
+    driver: local
+  sonarqube_logs:
+    driver: local
+  sonarqube_extensions:
+    driver: local
+  nexus_data:
+    driver: local
+
+networks:
+  jenkins_network:
+    driver: bridge

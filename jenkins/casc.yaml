@@ -1,0 +1,133 @@
+# Jenkins Configuration as Code (JCasC)
+jenkins:
+  systemMessage: "🚀 Laravel CI/CD Jenkins Server"
+  
+  # Настройки безопасности
+  securityRealm:
+    local:
+      allowsSignup: false
+      users:
+        - id: "admin"
+          password: "admin123"
+          
+  authorizationStrategy:
+    globalMatrix:
+      permissions:
+        - "Overall/Administer:admin"
+        - "Overall/Read:authenticated"
+        - "Job/Build:authenticated"
+        - "Job/Read:authenticated"
+
+  # Глобальные настройки
+  globalNodeProperties:
+    - envVars:
+        env:
+          - key: "DOCKER_BUILDKIT"
+            value: "1"
+          - key: "COMPOSE_DOCKER_CLI_BUILD"
+            value: "1"
+
+  # Настройки агентов
+  nodes:
+    - permanent:
+        name: "docker-agent"
+        remoteFS: "/home/jenkins/agent"
+        launcher:
+          inbound:
+            webSocket: true
+
+# Конфигурация инструментов
+tool:
+  git:
+    installations:
+      - name: "Default"
+        home: "/usr/bin/git"
+        
+  nodejs:
+    installations:
+      - name: "Node 18"
+        properties:
+          - installSource:
+              installers:
+                - nodeJSInstaller:
+                    id: "18.17.0"
+                    npmPackagesRefreshHours: 72
+
+# Credentials (будут зашифрованы)
+credentials:
+  system:
+    domainCredentials:
+      - credentials:
+          - usernamePassword:
+              scope: GLOBAL
+              id: "docker-registry"
+              username: "${DOCKER_REGISTRY_USER}"
+              password: "${DOCKER_REGISTRY_PASS}"
+              description: "Docker Registry Credentials"
+              
+          - string:
+              scope: GLOBAL
+              id: "github-token"
+              secret: "${GITHUB_TOKEN}"
+              description: "GitHub Personal Access Token"
+              
+          - string:
+              scope: GLOBAL
+              id: "slack-token"
+              secret: "${SLACK_TOKEN}"
+              description: "Slack Bot Token"
+
+# Jobs конфигурация
+jobs:
+  - script: |
+      multibranchPipelineJob('laravel-app') {
+        displayName('🚀 Laravel Application')
+        description('Laravel CI/CD Pipeline')
+        
+        branchSources {
+          github {
+            id('laravel-repo')
+            scanCredentialsId('github-token')
+            repoOwner('your-username')
+            repository('your-repo')
+            includes('main develop feature/* hotfix/*')
+          }
+        }
+        
+        factory {
+          workflowBranchProjectFactory {
+            scriptPath('Jenkinsfile')
+          }
+        }
+        
+        triggers {
+          periodicFolderTrigger {
+            interval('1h')
+          }
+        }
+        
+        orphanedItemStrategy {
+          discardOldItems {
+            daysToKeep(7)
+            numToKeep(10)
+          }
+        }
+      }
+
+# Настройки уведомлений
+unclassified:
+  slackNotifier:
+    teamDomain: "your-team"
+    token: "${SLACK_TOKEN}"
+    room: "#deployments"
+    
+  sonarGlobalConfiguration:
+    installations:
+      - name: "SonarQube"
+        serverUrl: "http://sonarqube:9000"
+        credentialsId: "sonarqube-token"
+        
+  nexusConfiguration:
+    nxrmConfigs:
+      - serverUrl: "http://nexus:8081"
+        credentialsId: "nexus-credentials"
