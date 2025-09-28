@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers;
 
+
+use App\Mail\PaymentReceiptMail;
+use Illuminate\Support\Facades\Mail;
 use App\Models\Payment;
 use Illuminate\Http\Request;
 use Stripe\Customer;
@@ -96,9 +99,22 @@ class StripeController extends Controller
                     'status' => 'succeeded',
                     'paid_at' => now(),
                 ]);
+                Mail::to($payment->user->email)->send(new PaymentReceiptMail($payment, $payment->user));
 
                 return response()->json([
                     'message' => 'Payment successful!',
+                    'payment' => $payment,
+                ]);
+            }
+            if ($paymentIntent->status === 'pending') {
+                $payment->update([
+                    'status' => 'pending',
+                    'paid_at' => now(),
+                ]);
+                Mail::to($payment->user->email)->send(new PaymentReceiptMail($payment, $payment->user));
+
+                return response()->json([
+                    'message' => 'Payment pending!',
                     'payment' => $payment,
                 ]);
             }
@@ -149,6 +165,8 @@ class StripeController extends Controller
                 'status' => 'succeeded',
                 'paid_at' => now(),
             ]);
+            Mail::to($payment->user->email)->send(new PaymentReceiptMail($payment, $payment->user));
+
 
             // Здесь можно добавить логику:
             // - Отправка email пользователю

@@ -120,6 +120,8 @@
                                                     <th>Summa</th>
                                                     <th>Status</th>
                                                     <th>Date</th>
+                                                    <th>Total Payments</th>
+                                                    <th>Total Amount</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -129,6 +131,8 @@
                                                     <td>{{$payment->amount}}</td>
                                                     <td>{{$payment->status}}</td>
                                                     <td>{{$payment->created_at}}</td>
+                                                    <td>{{$totalPayments}}</td>
+                                                    <td>{{$totalAmount}}</td>
                                                 </tr>
                                                 @endforeach
                                             </tbody>

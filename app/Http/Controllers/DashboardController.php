@@ -18,5 +18,5 @@ class DashboardController extends Controller
         $totalAmount = auth()->user()->payments()->sum('amount');
 
         return view('dashboard', compact('payments', 'totalPayments', 'totalAmount'));
-    }
+    }   
 }
